@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังหนังสือโปรด</title>
+    <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --fav-color: #6366f1; --bg-color: #f8f9fa; }
+        body { font-family: 'Krub', sans-serif; background: var(--bg-color); }
+        .top-nav { background: white; padding: 1.5rem 5%; display: flex; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .book-card { background: white; padding: 25px; border-radius: 20px; position: relative; border-left: 5px solid var(--fav-color); }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <a href="main.html" style="text-decoration:none; color:#333;"><i class="fas fa-arrow-left"></i> กลับหน้าหลัก</a>
+        <h3 style="margin:0;">รายการโปรดของคุณ</h3>
+    </div>
+
+    <div class="container">
+        <div class="book-grid" id="favGrid">
+            </div>
+        <div id="noFavs" style="display:none; text-align:center; color:#666; margin-top:50px;">
+            <p>ยังไม่มีหนังสือในรายการโปรด</p>
+        </div>
+    </div>
+
+    <script>
+        function displayFavorites() {
+            const favGrid = document.getElementById('favGrid');
+            const noFavs = document.getElementById('noFavs');
+            const favBooks = JSON.parse(localStorage.getItem('favBooks')) || [];
+
+            if (favBooks.length === 0) {
+                favGrid.innerHTML = '';
+                noFavs.style.display = 'block';
+                return;
+            }
+
+            noFavs.style.display = 'none';
+            favGrid.innerHTML = favBooks.map(book => `
+                <div class="book-card" id="book-${book.id}">
+                    <h4>${book.title}</h4>
+                    <p>${book.author}</p>
+                    <button onclick="removeFavorite(${book.id})" 
+                            style="border:none; color:red; background:none; cursor:pointer;">
+                        <i class="fas fa-trash"></i> ลบ
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeFavorite(id) {
+            if (confirm('ต้องการลบออกจากรายการโปรดหรือไม่?')) {
+                let favBooks = JSON.parse(localStorage.getItem('favBooks')) || [];
+                favBooks = favBooks.filter(book => book.id !== id);
+                localStorage.setItem('favBooks', JSON.stringify(favBooks));
+                displayFavorites(); // รีเฟรชหน้าจอ
+            }
+        }
+
+        // เรียกใช้งานครั้งแรก
+        displayFavorites();
+    </script>
+</body>
+</html>

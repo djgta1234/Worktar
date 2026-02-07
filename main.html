@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hong Saa Mood | หน้าแรก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Krub:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-color: #6366f1; --secondary-color: #a855f7; --bg-body: #f8fafc; }
+        body { font-family: 'Krub', sans-serif; background: var(--bg-body); padding: 20px; }
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; max-width: 1200px; margin: 30px auto; }
+        .book-card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.02); transition: 0.3s; }
+        .book-card:hover { transform: translateY(-5px); }
+        .btn-read { background: var(--primary-color); color: white; text-decoration: none; padding: 8px 15px; border-radius: 8px; font-size: 0.8rem; }
+        .heart { cursor: pointer; color: #cbd5e1; margin-top: 10px; display: block; }
+        .heart.active { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div style="font-weight: 600; color: var(--primary-color);">HONG SAA MOOD</div>
+        <div style="display:flex; gap:20px;">
+            <a href="favorites.html" style="text-decoration:none; color:#333;"><i class="fas fa-heart"></i> โปรด</a>
+            <a href="index.html" onclick="localStorage.clear()" style="text-decoration:none; color:#333;"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+        </div>
+    </nav>
+
+    <div class="book-grid" id="bookGrid">
+        </div>
+
+   <script>
+    const books = [
+        { id: 1, title: "จิตวิทยาการเอาชนะใจคน", author: "Dale Carnegie" },
+        { id: 2, title: "คิดแบบยิว ทำแบบญี่ปุ่น", author: "Honda Ken" },
+        { id: 3, title: "พ่อรวยสอนลูก", author: "Robert Kiyosaki" },
+        { id: 4, title: "Atomic Habits", author: "James Clear" },
+        { id: 5, title: "Deep Work", author: "Cal Newport" },
+        { id: 6, title: "เจ้าชายน้อย", author: "Antoine de Saint-Exupéry" },
+        { id: 7, title: "เซเปียนส์", author: "Yuval Noah Harari" },
+        { id: 8, title: "ชีวิตติดขัดเพราะจัดระเบียบ", author: "Marie Kondo" },
+        { id: 9, title: "The Power of Now", author: "Eckhart Tolle" },
+        { id: 10, title: "Start With Why", author: "Simon Sinek" },
+        { id: 11, title: "เมื่อลมหายใจกลายเป็นอากาศ", author: "Paul Kalanithi" },
+        { id: 12, title: "กล้าที่จะถูกเกลียด", author: "Ichiro Kishimi" },
+        { id: 13, title: "IKIGAI", author: "Héctor García" },
+        { id: 14, title: "Man's Search for Meaning", author: "Viktor Frankl" },
+        { id: 15, title: "Zero to One", author: "Peter Thiel" },
+        { id: 16, title: "Elon Musk", author: "Ashlee Vance" },
+        { id: 17, title: "The Alchemist", author: "Paulo Coelho" },
+        { id: 18, title: "Sherlock Holmes", author: "Arthur Conan Doyle" },
+        { id: 19, title: "Harry Potter", author: "J.K. Rowling" },
+        { id: 20, title: "The Great Gatsby", author: "F. Scott Fitzgerald" }
+    ];
+
+    // ดึงรายการที่เคยถูกใจไว้จาก localStorage
+    let favorites = JSON.parse(localStorage.getItem('favBooks')) || [];
+
+    const grid = document.getElementById('bookGrid');
+
+    function renderBooks() {
+        grid.innerHTML = '';
+        books.forEach(book => {
+            const isLiked = favorites.some(fav => fav.id === book.id);
+            grid.innerHTML += `
+                <div class="book-card">
+                    <div style="font-size: 50px; margin-bottom: 10px;">📕</div>
+                    <h4 style="font-size: 0.9rem; height: 40px; overflow: hidden;">${book.title}</h4>
+                    <p style="font-size: 0.7rem; color: #666;">${book.author}</p>
+                    <a href="#" class="btn-read">เริ่มอ่าน</a>
+                    <i class="fas fa-heart heart ${isLiked ? 'active' : ''}" 
+                       onclick="toggleFavorite(${book.id}, '${book.title}', '${book.author}', this)"></i>
+                </div>
+            `;
+        });
+    }
+
+    function toggleFavorite(id, title, author, element) {
+        let currentFavs = JSON.parse(localStorage.getItem('favBooks')) || [];
+        const index = currentFavs.findIndex(fav => fav.id === id);
+
+        if (index > -1) {
+            // ถ้ามีอยู่แล้ว ให้ลบออก
+            currentFavs.splice(index, 1);
+            element.classList.remove('active');
+            console.log('ลบออกจากรายการโปรด');
+        } else {
+            // ถ้ายังไม่มี ให้เพิ่มเข้าไป
+            currentFavs.push({ id, title, author });
+            element.classList.add('active');
+            console.log('เพิ่มเข้าในรายการโปรด');
+        }
+
+        localStorage.setItem('favBooks', JSON.stringify(currentFavs));
+    }
+
+    renderBooks();
+</script>
+</body>
+</html>
